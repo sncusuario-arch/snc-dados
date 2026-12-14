@@ -445,7 +445,7 @@
 
     // situação detalhada (DOU / aguardando / diligência)
     const situacaoCount = {};
-    aderidos.forEach((r) => { situacaoCount[r.sit] = (situacaoCount[r.sit] || 0) + 1; });
+    data.forEach((r) => { situacaoCount[r.sit] = (situacaoCount[r.sit] || 0) + 1; });
 
     // Classificação legal: Adesão Plena (Lei 14.835/2024, art. 5º §4º) vs Adesão Provisória (art. 5º §5º)
     // Plena: Lei do Sistema + Conselho + Plano + Fundo. Provisória: possui adesão mas não é plena.
@@ -608,8 +608,7 @@
   };
 
   // "Municípios e Estados com Adesão": conta só quem já está publicado no DOU
-  // (não inclui "Aguardando publicação no DOU" — o resto do sistema continua
-  // tratando "Aguardando" como aderido). Usado pelo card do Dashboard e pelo da
+  // (mesma regra de aplicarRegraDOU). Usado pelo card do Dashboard e pelo da
   // tela Adesões, para os dois mostrarem sempre o mesmo número.
   // Estados seguem o filtro de UF/região: filtrando um estado, só ele conta;
   // filtrando uma região, só os estados dela.
@@ -3422,9 +3421,17 @@
     });
   }
 
+  // Adesão só conta depois de publicada no DOU; "Aguardando" mantém a situação, mas não é aderido.
+  function aplicarRegraDOU(rows) {
+    rows.forEach((r) => {
+      if (r.sit === "Aguardando publicação no DOU") { r.ad = false; r.dtAd = null; r.idx = 0; }
+    });
+    return rows;
+  }
+
   function applyUploadedRows(normalized, fileName, savedAt) {
     enriquecerComBaseOficial(normalized);
-    STATE.raw = normalized;
+    STATE.raw = aplicarRegraDOU(normalized);
     STATE.localMeta = { fileName, savedAt: savedAt || new Date().toISOString() };
     STATE.sourceLabel = `Planilha carregada: ${fileName} (${normalized.length} municípios)`;
     STATE.filters = { uf: "", regiao: "", adesao: "", periodo: "", search: "", desatualizado: false };
@@ -3902,7 +3909,7 @@
 
   /* ---------------- Inicialização ---------------- */
   document.addEventListener("DOMContentLoaded", () => {
-    STATE.raw = (typeof SNC_DEFAULT_DATA !== "undefined") ? SNC_DEFAULT_DATA : [];
+    STATE.raw = aplicarRegraDOU((typeof SNC_DEFAULT_DATA !== "undefined") ? SNC_DEFAULT_DATA : []);
     if (typeof SNC_DATA_META !== "undefined" && SNC_DATA_META.total) {
       STATE.sourceLabel = `Base oficial SNC (carregada automaticamente · ${fmtInt(SNC_DATA_META.total)} municípios)`;
     }
