@@ -278,6 +278,9 @@ input[type="file"] { display: none; }
 .grid-5 { grid-template-columns: repeat(5, 1fr); }
 .grid-dashboard-row3 { grid-template-columns: 1.3fr 1fr 1fr; }
 .row-block { margin-bottom: 20px; }
+/* Alertas: a última linha se estica para não deixar espaço vazio. */
+#alertsRow { display: flex; flex-wrap: wrap; }
+#alertsRow > * { flex: 1 1 340px; min-width: 0; }
 
 /* ---------------- Menu lateral: recolher (telas grandes) ---------------- */
 @media (min-width: 861px) {

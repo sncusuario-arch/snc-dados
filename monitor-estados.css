@@ -1,0 +1,82 @@
+/* Bloco "Monitoramento da adesão por estado". Todas as regras ficam presas a #mon-root. */
+#mon-root { margin-bottom: 20px; font-variant-numeric: tabular-nums; }
+#mon-root[hidden], #mon-root [hidden] { display: none; }
+#mon-root .mon-topo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 12px; }
+#mon-root .mon-titulo { font-size: 18px; font-weight: 700; letter-spacing: -.01em; margin: 0; color: var(--text); }
+#mon-root .mon-aviso { font-size: 12px; color: var(--muted); margin: 0; }
+#mon-root .mon-par { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+
+#mon-root .mon-mapa {
+  display: flex; flex-direction: column;
+  min-width: 0; padding: 22px; border-radius: var(--radius-card, 14px); color: #fff;
+  background: radial-gradient(900px 600px at 85% 40%, #12406b, transparent 70%), linear-gradient(135deg, #041027, #061530 55%, #082442);
+  box-shadow: 0 24px 50px -30px #06153099;
+}
+#mon-root svg { display: block; flex: 1 0 auto; width: 100%; height: auto; max-height: 760px; overflow: visible; }
+#mon-root .mon-uf { fill: #2a5a8f; stroke: #b7d3f5; stroke-width: .9; stroke-opacity: .7; cursor: pointer; transition: fill .4s; }
+#mon-root .mon-uf.mon-reta { fill: #ffb938; stroke: #fff1cf; }
+#mon-root .mon-uf.mon-completo { fill: #3df0a0; stroke: #fff; stroke-width: 1.6; stroke-opacity: 1; filter: drop-shadow(0 0 8px #5cf0b4); }
+#mon-root .mon-uf.mon-fora { fill: #0e2a4d; stroke-opacity: .35; }
+#mon-root .mon-uf.mon-sel { stroke: #fff; stroke-width: 3.5; stroke-opacity: 1; }
+#mon-root .mon-uf:focus { outline: none; }
+#mon-root .mon-uf:focus-visible { stroke: #fff; stroke-width: 3.5; stroke-dasharray: 7 4; }
+#mon-root .mon-pulso { fill: none; stroke: #8fffd0; stroke-width: 2; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: mon-pulso 3.2s ease-out infinite; }
+@keyframes mon-pulso { 0% { opacity: .8; transform: scale(.4); } 70%, 100% { opacity: 0; transform: scale(2.6); } }
+#mon-root .mon-sigla { fill: #06251a; font-weight: 700; font-size: 15px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+#mon-root .mon-sigla.mon-clara { fill: #fff; }
+#mon-root .mon-sigla.mon-apagada { opacity: .45; }
+#mon-root .mon-chamada { cursor: pointer; }
+#mon-root .mon-chamada path { fill: none; stroke: #fff; stroke-opacity: .7; stroke-width: 1.2; }
+#mon-root .mon-chamada rect { fill: #041027; stroke: #7dffc8; }
+#mon-root .mon-chamada text { fill: #fff; font-weight: 700; font-size: 16px; text-anchor: middle; dominant-baseline: central; }
+
+#mon-root .mon-cartao { margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: #ffffff0d; border: 1px solid #ffffff22; }
+#mon-root .mon-cartao-linha { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+#mon-root .mon-cartao-linha strong { font-size: 28px; letter-spacing: -.02em; }
+#mon-root .mon-cartao-linha span { font-size: 13px; color: #c6d4ea; }
+#mon-root .mon-barra { height: 8px; margin: 10px 0 8px; border-radius: 9999px; background: #ffffff2e; overflow: hidden; }
+#mon-root .mon-barra i { display: block; height: 100%; border-radius: inherit; background: #8fc0ff; }
+#mon-root .mon-barra i.mon-completo { background: #3df0a0; }
+#mon-root .mon-barra i.mon-reta { background: #ffb938; }
+#mon-root .mon-dica { margin: 0; font-size: 12px; color: #9fb1cc; }
+#mon-root .mon-legenda { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: 12px; color: #9fb1cc; }
+#mon-root .mon-legenda i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
+#mon-root .mon-l-completo { background: #3df0a0; }
+#mon-root .mon-l-reta { background: #ffb938; }
+#mon-root .mon-l-demais { background: #2a5a8f; border: 1px solid #b7d3f5; }
+
+#mon-root .mon-corrida { min-width: 0; padding: 22px; border-radius: var(--radius-card, 14px); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-md); color: var(--text); }
+#mon-root .mon-olho { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+#mon-root .mon-corrida h3 { font-size: 19px; letter-spacing: -.01em; margin: 6px 0 2px; }
+#mon-root .mon-sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+#mon-root .mon-eixo, #mon-root .mon-linha { display: grid; grid-template-columns: 96px minmax(0, 1fr) 50px; gap: 12px; align-items: center; }
+#mon-root .mon-eixo div { position: relative; height: 18px; margin: 0 6px; }
+#mon-root .mon-eixo i { position: absolute; transform: translateX(-50%); font-style: normal; font-size: 11px; color: var(--muted); }
+#mon-root .mon-linhas { list-style: none; position: relative; margin: 0; padding: 0; }
+#mon-root .mon-linha { position: absolute; left: 0; right: 0; top: 0; height: 24px; font-size: 12px; transition: transform .35s ease; --mon-cor: #1c3f6e; background: var(--surface); }
+#mon-root .mon-linha b { display: flex; align-items: baseline; gap: 5px; font-weight: 600; white-space: nowrap; }
+#mon-root .mon-linha small { font-size: 10px; font-weight: 400; color: var(--muted); }
+#mon-root .mon-linha > strong { text-align: right; }
+#mon-root .mon-linha.mon-reta { --mon-cor: #a86f00; }
+#mon-root .mon-linha.mon-completo { --mon-cor: #14825a; }
+#mon-root .mon-linha.mon-completo > strong, #mon-root .mon-linha.mon-completo small { color: #14825a; }
+#mon-root .mon-pista { position: relative; height: 24px; margin: 0 6px; }
+#mon-root .mon-pista::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--border); }
+#mon-root .mon-pista s, #mon-root .mon-pista u, #mon-root .mon-pista i { position: absolute; top: 50%; text-decoration: none; font-style: normal; transition: left .4s linear, width .4s linear; }
+#mon-root .mon-pista s { height: 4px; margin-top: -2px; border-radius: 4px; background: var(--mon-cor); opacity: .4; }
+#mon-root .mon-pista u { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 9px; border: 2px solid #9a9aa0; background: #fff; }
+#mon-root .mon-pista i { width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 20px; background: var(--mon-cor); border: 2px solid #fff; box-shadow: 0 2px 6px #0003; color: #fff; font-size: 8px; font-weight: 700; display: grid; place-items: center; }
+#mon-root .mon-nota { font-size: 11px; color: var(--muted); margin: 14px 0 0; line-height: 1.5; }
+#mon-root .mon-credito { font-size: 11px; color: var(--muted); text-align: center; margin: 10px 0 0; }
+#mon-root .mon-credito a { color: inherit; }
+
+@media (max-width: 1180px) {
+  #mon-root .mon-par { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  #mon-root .mon-mapa, #mon-root .mon-corrida { padding: 14px; }
+  #mon-root .mon-eixo, #mon-root .mon-linha { grid-template-columns: 90px minmax(0, 1fr) 44px; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mon-root * { transition: none !important; animation: none !important; }
+}

@@ -9,7 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="monitor-estados.css?v=7">
 </head>
 <body>
 
@@ -165,6 +166,7 @@
       <section class="view active" id="view-dashboard" aria-label="Dashboard Executivo" role="region">
 
         <div class="grid grid-4 row-block" id="kpiRow"></div>
+        <div id="mon-root" hidden></div>
         <div class="grid grid-4 row-block" id="kpiRow2"></div>
         <div class="grid grid-2 row-block" id="kpiRow3"></div>
         <div id="kpiSearchNote" style="display:none;font-size:12px;color:var(--muted);margin-top:-8px;margin-bottom:8px;padding:0 4px;">
@@ -185,16 +187,6 @@
               <div class="card-tag">Ranking UF</div>
             </div>
             <div class="chart-wrap h-260"><canvas id="chartEstados"></canvas></div>
-          </div>
-        </div>
-
-        <div class="grid grid-dashboard-row3 row-block">
-          <div class="card">
-            <div class="card-title-row">
-              <div class="card-title">Componentes do SNC</div>
-              <div class="card-tag">Municípios aderidos</div>
-            </div>
-            <div class="chart-wrap h-220"><canvas id="chartComponentes"></canvas></div>
           </div>
         </div>
 
@@ -610,5 +602,7 @@
 <script src="lpg.js?v=20261214b"></script>
 <script src="lpg-estados.js?v=20261214b"></script>
 <script src="app.js?v=20261214b"></script>
+<script src="monitor-mapa.js?v=1"></script>
+<script src="monitor-estados.js?v=8"></script>
 </body>
 </html>
