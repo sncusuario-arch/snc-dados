@@ -16,8 +16,6 @@
   const ALTURA_LINHA = 24;
   const PASSO_MS = 400; // cada passo é um mês do histórico
   const PAUSA_FINAL_MS = 6000; // tempo parado na situação atual antes de recomeçar
-  const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho",
-    "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   const SVG = "http://www.w3.org/2000/svg";
   const semMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -111,8 +109,6 @@
     mapa.append(svg, el.cartao, el.legenda);
 
     const corrida = no("section", "mon-corrida");
-    el.olho = no("div", "mon-olho");
-    el.ano = no("p", "mon-sub");
     const eixo = no("div", "mon-eixo");
     eixo.setAttribute("aria-hidden", "true");
     const marcas = no("div");
@@ -124,7 +120,7 @@
     eixo.append(no("span"), marcas, no("span"));
     el.lista = no("ol", "mon-linhas");
     el.nota = no("p", "mon-nota");
-    corrida.append(el.olho, no("h3", "", "Corrida dos estados pelos 100%"), el.ano, eixo, el.lista, el.nota);
+    corrida.append(no("h3", "", "Corrida dos estados pelos 100%"), eixo, el.lista, el.nota);
     par.append(mapa, corrida);
 
     const credito = no("p", "mon-credito", "Mapa: @svg-maps/brazil, de Victor Cazanave, ");
@@ -255,9 +251,7 @@
       l.li.hidden = false;
       l.li.style.transform = `translateY(${pos * ALTURA_LINHA}px)`;
       l.li.className = "mon-linha" + (item.completo ? " mon-completo" : item.fracao >= 0.8 ? " mon-reta" : "");
-      l.nota.textContent = item.completo
-        ? (corte !== null ? `${pos + 1}º a chegar` : "completo")
-        : "faltam " + n(item.u.total - item.feitos);
+      l.nota.textContent = item.completo ? "" : "faltam " + n(item.u.total - item.feitos);
       const agora = item.fracao * 100;
       const parado = corte === null || item.completo;
       const antes = parado ? agora : (ate(item.u, anoAnterior) / item.u.total) * 100;
@@ -269,13 +263,6 @@
       l.valor.textContent = pct1(item.feitos, item.u.total);
     });
     el.lista.style.height = itens.length * ALTURA_LINHA + "px";
-    const prontos = dados.ufs.filter((u) => u.completo).length;
-    if (prontos === dados.ufs.length || corte === null) {
-      el.ano.textContent = "Situação atual";
-    } else {
-      const quando = `${MESES[Number(corte.slice(5, 7)) - 1]} de ${corte.slice(0, 4)}`;
-      el.ano.textContent = (prontos ? "Em disputa: adesões" : "Adesões") + " acumuladas até " + quando;
-    }
   }
 
   function pararCorrida() {
@@ -309,7 +296,6 @@
     raiz.hidden = false;
     if (selecionada && !dados.porUf[selecionada]) selecionada = null;
     el.aviso.textContent = dados.anoFiltrado ? "O filtro de ano não se aplica a este bloco: ele mostra a situação atual." : "";
-    el.olho.textContent = dados.historico ? "Histórico por data de adesão" : "Ranking atual";
     el.nota.textContent = dados.historico
       ? "Montada com a data de adesão dos municípios que hoje têm adesão publicada; saídas anteriores não aparecem. Quem já está em 100% fica parado no topo. Círculo vazio: posição no ano anterior. Linha: avanço no ano."
       : "A base carregada não traz a data de todas as adesões; por isso não há histórico.";
