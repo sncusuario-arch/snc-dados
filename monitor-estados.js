@@ -123,14 +123,7 @@
     corrida.append(no("h3", "", "Corrida dos estados pelos 100%"), eixo, el.lista, el.nota);
     par.append(mapa, corrida);
 
-    const credito = no("p", "mon-credito", "Mapa: @svg-maps/brazil, de Victor Cazanave, ");
-    const link = no("a", "", "CC BY 4.0");
-    link.href = "https://creativecommons.org/licenses/by/4.0/";
-    link.target = "_blank";
-    link.rel = "noopener";
-    credito.append(link, document.createTextNode(" (cores alteradas)."));
-
-    raiz.append(topo, par, credito);
+    raiz.append(topo, par);
     raiz.hidden = false;
 
     if ("IntersectionObserver" in window) {
@@ -175,6 +168,7 @@
       const x = caixa.x + caixa.width / 2, y = caixa.y + caixa.height / 2;
       if (u && u.completo) noSvg("circle", { cx: x, cy: y, r: 22, class: "mon-pulso" }, camadaRotulos);
       const chamada = u && u.completo && CHAMADAS[id];
+      if (chamada && id === selecionada) return; // o balão de seleção ocupa o lugar do rótulo fixo
       if (!chamada) {
         const classe = "mon-sigla" + (!u ? " mon-clara mon-apagada" : u.completo || u.reta ? "" : " mon-clara");
         noSvg("text", { x, y, class: classe }, camadaRotulos).textContent = id.toUpperCase();
@@ -186,34 +180,50 @@
       noSvg("text", { x: chamada[0], y: chamada[1] + 1 }, g).textContent = id.toUpperCase() + " 100%";
       g.addEventListener("click", () => selecionar(id));
     });
+    desenharBalao();
+  }
+
+  // Balão no próprio mapa, no estilo dos rótulos de 100%: feitos/total, barra e quanto falta.
+  function desenharBalao() {
+    const u = selecionada && dados.porUf[selecionada];
+    const p = u && caminhos[selecionada];
+    if (!p) return;
+    const caixa = p.getBBox();
+    if (!caixa.width) return;
+    const cx = caixa.x + caixa.width / 2, cy = caixa.y + caixa.height / 2;
+    const L = 144, A = 54;
+    let bx, by;
+    if (u.completo && CHAMADAS[u.id]) { [bx, by] = CHAMADAS[u.id]; }
+    else {
+      bx = Math.min(Math.max(cx, L / 2 + 4), 613 - L / 2);
+      by = Math.min(Math.max(cy < 320 ? cy + 65 : cy - 65, A / 2 + 4), 635 - A / 2);
+    }
+    const cor = u.completo ? "#3df0a0" : u.reta ? "#ffb938" : "#8fc0ff";
+    const g = noSvg("g", { class: "mon-balao" }, camadaRotulos);
+    noSvg("path", { d: `M${cx} ${cy}L${bx} ${by}` }, g);
+    noSvg("rect", { x: bx - L / 2, y: by - A / 2, width: L, height: A, rx: 12, stroke: cor }, g);
+    noSvg("text", { x: bx - L / 2 + 12, y: by - A / 2 + 18, class: "mon-b-num" }, g).textContent = `${u.id.toUpperCase()} ${n(u.feitos)}/${n(u.total)}`;
+    noSvg("text", { x: bx + L / 2 - 12, y: by - A / 2 + 18, class: "mon-b-pct" }, g).textContent = pct1(u.feitos, u.total);
+    const larg = L - 24;
+    noSvg("rect", { x: bx - L / 2 + 12, y: by - 2, width: larg, height: 5, rx: 2.5, class: "mon-b-fundo" }, g);
+    noSvg("rect", { x: bx - L / 2 + 12, y: by - 2, width: Math.max(0, larg * u.feitos / (u.total || 1)), height: 5, rx: 2.5, style: "fill:" + cor }, g);
+    const falta = u.total - u.feitos;
+    noSvg("text", { x: bx, y: by + A / 2 - 11, class: "mon-b-falta" }, g).textContent =
+      falta === 0 ? "todos os municípios aderiram" : falta === 1 ? "falta 1 município" : `faltam ${n(falta)} municípios`;
   }
 
   function selecionar(id) {
-    selecionada = id;
+    selecionada = selecionada === id ? null : id; // clicar de novo fecha o balão
     proteger(desenharMapa);
   }
 
   function desenharCartao() {
     el.cartao.textContent = "";
+    // O detalhe do estado aparece em balão sobre o mapa (desenharBalao); aqui fica só a dica.
     const u = selecionada && dados.porUf[selecionada];
-    if (!u) {
-      el.cartao.appendChild(no("p", "mon-dica", "Toque em um estado para ver os municípios."));
-      return;
-    }
-    const uf = u.id.toUpperCase();
-    const linha = no("div", "mon-cartao-linha");
-    linha.append(no("strong", "", `${uf} ${n(u.feitos)}/${n(u.total)}`), no("span", "", `${NOMES[u.id]} · ${pct1(u.feitos, u.total)}`));
-    const barra = no("div", "mon-barra");
-    const cheio = no("i", u.completo ? "mon-completo" : u.reta ? "mon-reta" : "");
-    cheio.style.width = (u.total ? (u.feitos / u.total) * 100 : 0) + "%";
-    barra.appendChild(cheio);
-    const estados = typeof SNC_ESTADOS_DATA !== "undefined" ? SNC_ESTADOS_DATA : {};
-    const e = estados[uf];
-    const situacao = uf === "DF"
-      ? "DF conta como ente municipal; sem adesão estadual separada."
-      : !e ? "Adesão do estado: sem registro na base."
-      : `Adesão do estado: ${e.sit}${e.dtAd ? " em " + dataBr(e.dtAd) : ""}.`;
-    el.cartao.append(linha, barra, no("p", "mon-dica", situacao));
+    el.cartao.appendChild(no("p", "mon-dica", u
+      ? "Toque no mesmo estado para fechar o balão, ou em outro para trocar."
+      : "Toque em um estado para ver quantos municípios aderiram e quantos faltam."));
   }
 
   /* ---------- corrida ---------- */
@@ -297,7 +307,7 @@
     if (selecionada && !dados.porUf[selecionada]) selecionada = null;
     el.aviso.textContent = dados.anoFiltrado ? "O filtro de ano não se aplica a este bloco: ele mostra a situação atual." : "";
     el.nota.textContent = dados.historico
-      ? "Montada com a data de adesão dos municípios que hoje têm adesão publicada; saídas anteriores não aparecem. Quem já está em 100% fica parado no topo. Círculo vazio: posição no ano anterior. Linha: avanço no ano."
+      ? ""
       : "A base carregada não traz a data de todas as adesões; por isso não há histórico.";
     desenharMapa();
     if (corridaNaTela) tocarCorrida();

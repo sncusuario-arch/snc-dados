@@ -3398,11 +3398,7 @@
       const dataFmt = dt.toLocaleDateString("pt-BR") + " às " + dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
       banner.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:var(--warning);display:inline-block;"></span>Dados da planilha <b>&nbsp;${escapeHtml(STATE.localMeta.fileName)}&nbsp;</b> · carregada em ${dataFmt}`;
     } else {
-      let dataAtualizacao = "";
-      if (typeof SNC_DATA_META !== "undefined" && SNC_DATA_META.gerado) {
-        const parts = SNC_DATA_META.gerado.split("-");
-        dataAtualizacao = parts.length === 3 ? ` · atualizada em ${parts[2]}/${parts[1]}/${parts[0]}` : "";
-      }
+      const dataAtualizacao = " · atualizado diariamente";
       banner.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block;"></span>Base oficial do sistema${dataAtualizacao}`;
     }
   }
