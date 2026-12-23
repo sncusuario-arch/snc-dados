@@ -12,7 +12,7 @@
     se: "Sergipe", sp: "São Paulo", to: "Tocantins"
   };
   // Posição dos rótulos externos; UF em 100% sem posição aqui recebe só a sigla sobre o estado.
-  const CHAMADAS = { ba: [575, 330], df: [540, 495], pr: [215, 500] };
+  const CHAMADAS = { ac: [70, 335], ba: [575, 330], df: [540, 495], pr: [215, 500] };
   const ALTURA_LINHA = 24;
   const PASSO_MS = 400; // cada passo é um mês do histórico
   const PAUSA_FINAL_MS = 6000; // tempo parado na situação atual antes de recomeçar
